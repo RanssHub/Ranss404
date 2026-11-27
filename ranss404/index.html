@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ranss404</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body><img class="logo" src="/assets/logo.jpg" alt="logo">
+<script type="module">
+import{auth,A}from"/assets/app.js";
+const DELAY=3000; // 3 detik (2000 = 2 detik)
+const wait=new Promise(r=>setTimeout(r,DELAY));
+const usr=new Promise(r=>{const un=A.onAuthStateChanged(auth,u=>{un();r(u)})});
+const[,u]=await Promise.all([wait,usr]);
+location.replace(u&&u.emailVerified?"/dashboard":"/login");
+</script></body></html>

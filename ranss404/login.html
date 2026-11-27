@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Login</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body><div class="box"><img src="/assets/logo.jpg" alt=""><h2>Login</h2><div id="msg"></div>
+<input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
+<button id="login">Login</button><button id="google" class="g">Login with ID Cloud (Google)</button>
+<p class="s">Belum punya akun? <a href="/daftar">Daftar</a></p></div>
+<script type="module">
+import{auth,A,bindDevice,msg,errText}from"/assets/app.js";
+const $=i=>document.getElementById(i);
+async function go(u){await bindDevice(u);location.replace("/dashboard")}
+// Sudah login? langsung masuk dashboard
+A.onAuthStateChanged(auth,u=>{if(u&&u.emailVerified)go(u).catch(e=>msg(e.message))});
+async function done(u){
+  if(!u.emailVerified){
+    await A.sendEmailVerification(u);await A.signOut(auth);
+    msg("Email belum diverifikasi. Link verifikasi dikirim ulang, cek inbox/spam.");return;
+  }
+  await go(u);
+}
+$("login").onclick=async()=>{try{
+  const c=await A.signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);await done(c.user);
+}catch(e){msg(errText(e))}};
+$("google").onclick=async()=>{try{
+  const c=await A.signInWithPopup(auth,new A.GoogleAuthProvider());await done(c.user);
+}catch(e){msg(errText(e))}};
+</script></body></html>

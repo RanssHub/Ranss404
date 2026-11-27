@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Daftar</title>
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body><div class="box"><img src="/assets/logo.jpg" alt=""><h2>Daftar</h2><div id="msg"></div>
+<input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min 6)">
+<input id="pass2" type="password" placeholder="Ulangi password">
+<button id="reg">Daftar</button>
+<p class="s">Sudah punya akun? <a href="/login">Login</a></p></div>
+<script type="module">
+import{auth,A,msg,errText}from"/assets/app.js";
+const $=i=>document.getElementById(i);
+$("reg").onclick=async()=>{
+  if($("pass").value!==$("pass2").value)return msg("Password tidak sama");
+  try{
+    const c=await A.createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value);
+    await A.sendEmailVerification(c.user);await A.signOut(auth);
+    msg("Berhasil! Cek email, klik link verifikasi, lalu login.");
+    setTimeout(()=>location.href="/login",3500);
+  }catch(e){msg(errText(e))}
+};
+</script></body></html>
