@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ranss404</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="reg" class="reg card" style="display:none"><div class="ic" style="margin:auto">💬</div><h2>Komunitas Ranss404</h2><p>1 orang 1 nama. Tanpa spasi, maksimal 20 huruf.</p><input id="nm" maxlength="20" placeholder="Nama kamu"><input id="cd" placeholder="Kode (opsional)"><button id="go" style="width:100%;margin-top:6px">Masuk</button></div>
+<div id="app" class="chatw" style="display:none"><div class="ch"><div class="av">R</div><div><b>Ranss404</b><br><small id="on" style="color:var(--m)"></small></div></div>
+<div id="chat"></div><div id="rp"></div><div id="pop"></div>
+<div class="bar"><button class="g" id="fl">📎</button><button class="g" id="mic">🎤</button><input id="tx" placeholder="Ketik pesan, @ untuk tag" autocomplete="off"><button id="sd">➤</button></div><input id="file" type="file" accept="image/*,video/*" hidden></div>
+<script src="app.js"></script><script>
+let rep=null,rec=null;const LINK=/(https?:\/\/|www\.|\b[\w-]+\.(com|net|org|id|io|gg|me|xyz|ly|co)\b)/i;
+const msgs=()=>db.get('chat',[]),save=m=>db.set('chat',m.slice(-60));
+function start(){const u=me();$('#reg').style.display=u?'none':'block';$('#app').style.display=u?'flex':'none';if(u){$('#on').textContent=db.get('users',[]).length+' anggota';draw()}}
+$('#go').onclick=()=>{const n=$('#nm').value;if(!n||/\s/.test(n)||n.length>20)return alert('Nama tidak boleh kosong, ada spasi, atau lebih dari 20 huruf');
+const U=db.get('users',[]);if(U.some(x=>x.toLowerCase()==n.toLowerCase())||n.toLowerCase()=='system')return alert('Nama sudah dipakai');
+U.push(n);db.set('users',U);db.set('me',{name:n,owner:$('#cd').value==='RanggaOwner'});start()};
+function add(m){const L=msgs();L.push({id:Date.now()+Math.random(),ts:Date.now(),...m});save(L);draw()}
+function sys(t){add({u:'System',b:1,type:'text',text:t})}
+function draw(){const c=$('#chat'),L=msgs(),end=c.scrollTop+c.clientHeight>=c.scrollHeight-60,mn=me().name;c.innerHTML='';
+L.forEach(m=>{const d=document.createElement('div');d.className='m'+(m.u==mn?' me':'')+(m.b?' sy':'');const r=m.rep?L.find(x=>x.id==m.rep):null;
+const body=m.type=='image'?`<img src="${m.data}">`:m.type=='video'?`<video controls src="${m.data}"></video>`:m.type=='audio'?`<audio controls src="${m.data}"></audio>`:esc(m.text||'').replace(/@(\w+)/g,'<span class=tg>@$1</span>');
+const tm=new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+d.innerHTML=`<div class=n>${esc(m.u)}${m.o?'<span class=bd>Owner</span>':''}${m.b?'<span class="bd b">BOT</span>':''}</div>${r?`<div class=q>↪ ${esc(r.u)}: ${esc((r.text||r.type).slice(0,50))}</div>`:''}<div>${body}</div><div class=rb>${tm} • ↩ Balas</div>`;
+d.querySelector('.rb').onclick=()=>{rep=m.id;$('#rp').textContent='↪ Membalas '+m.u+' (ketuk untuk batal)';$('#tx').focus()};c.append(d)});if(end)c.scrollTop=c.scrollHeight}
+$('#rp').onclick=()=>{rep=null;$('#rp').textContent=''};
+function ai(q){q=q.toLowerCase();
+if(/(buat|bikin|generate|tulis).*(script|video|vidio|foto|gambar)/.test(q))return'Maaf, aku tidak bisa membuat script, video, atau foto. Aku hanya bisa bantu soal web ini dan Komunitas.';
+if(/id ?model|toolbox/.test(q))return'Halaman Id Model menampilkan foto model Roblox. Tekan Salin Id lalu pakai di Studio, dan kamu bisa beri rating.';
+if(/script/.test(q))return'Halaman Script berisi koleksi script Lua: bisa disalin, di-download (.lua), dan diberi rating.';
+if(/rbx|file|download/.test(q))return'Halaman Rbxm Or Rbxl berisi file model/place yang bisa langsung di-download dan dibuka di Roblox Studio.';
+if(/rating|komentar|bintang/.test(q))return'Tiap model, script, dan file punya tombol Rating untuk memberi bintang dan komentar.';
+if(/nama|akun|daftar/.test(q))return'Satu orang satu nama: tanpa spasi, maksimal 20 huruf, dan tidak boleh sama.';
+if(/link|url/.test(q))return'Link tidak diperbolehkan di Komunitas, pesannya akan dihapus otomatis.';
+if(/tag|@/.test(q))return'Ketik @ lalu pilih nama untuk menandai orang. Format: @Nama pesan.';
+if(/halo|hai|hi\b/.test(q))return'Halo! Tanya aku soal web Model And Script Studio Lite atau Komunitas Ranss404.';
+return'Aku hanya bisa menjawab soal web ini dan Komunitas Ranss404. Coba tanya soal Id Model, Script, Rbxm/Rbxl, rating, atau aturan chat.'}
+function send(m){const u=me(),o={u:u.name,o:u.owner?1:0,rep,...m};rep=null;$('#rp').textContent='';
+if(m.type=='text'&&LINK.test(m.text)){add(o);const id=msgs().slice(-1)[0].id;setTimeout(()=>{save(msgs().filter(x=>x.id!=id));sys('@'+u.name+' dilarang mengirim link, pesan dihapus.')},300);return}
+add(o);if(m.type=='text'&&/^@system\b/i.test(m.text)){const q=m.text.slice(7);setTimeout(()=>sys('@'+u.name+' '+ai(q)),600)}}
+$('#sd').onclick=()=>{const t=$('#tx').value.trim();if(!t)return;$('#tx').value='';$('#pop').style.display='none';send({type:'text',text:t})};
+$('#tx').onkeydown=e=>{if(e.key=='Enter')$('#sd').click()};
+$('#tx').oninput=e=>{const m=e.target.value.match(/@(\w*)$/),p=$('#pop');if(!m){p.style.display='none';return}
+const L=['System',...db.get('users',[])].filter(n=>n.toLowerCase().startsWith(m[1].toLowerCase()));p.innerHTML='';
+L.forEach(n=>{const d=document.createElement('div');d.textContent='@'+n;d.onclick=()=>{$('#tx').value=$('#tx').value.replace(/@\w*$/,'@'+n+' ');p.style.display='none';$('#tx').focus()};p.append(d)});p.style.display=L.length?'block':'none'};
+$('#fl').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const t=f.type.startsWith('video')?'video':f.type.startsWith('image')?'image':0;if(!t)return alert('Hanya foto/video');readFile(f,1500000,d=>send({type:t,data:d}));e.target.value=''};
+$('#mic').onclick=async()=>{if(rec){rec.stop();return}
+try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];rec=new MediaRecorder(s);rec.ondataavailable=e=>ch.push(e.data);
+rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());$('#mic').textContent='🎤';rec=null;readFile(new Blob(ch),1500000,d=>send({type:'audio',data:d}))};rec.start();$('#mic').textContent='⏹'}catch(e){alert('Mikrofon tidak bisa diakses')}};
+addEventListener('storage',()=>me()&&draw());start();
+</script></body></html>

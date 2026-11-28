@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rbxm Or Rbxl</title><link rel="stylesheet" href="style.css"></head><body><div class="w"><div id="h"></div><div class="grid" id="g"></div></div>
+<script src="app.js"></script><script src="data.js"></script><script>
+$('#h').innerHTML=head('📦 Rbxm Or Rbxl','.rbxm untuk model, .rbxl untuk place. Download lalu buka di Roblox Studio.');
+FILES.forEach(x=>{const e=x.file.split('.').pop().toUpperCase(),c=document.createElement('div');c.className='card';c.dataset.s=(x.t+x.d+e).toLowerCase();
+c.innerHTML=`<div class=ic>${e=='RBXL'?'🗺️':'📦'}</div><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><small>.${e.toLowerCase()}</small><div class=row></div>`;const r=c.querySelector('.row');
+const a=document.createElement('a');a.className='btn';a.textContent='⬇ Download';a.href=x.file;a.download=x.file.split('/').pop();r.append(a);rbtn(c,'f'+x.file,r);$('#g').append(c)});
+$('#sr').oninput=filter;
+</script></body></html>
