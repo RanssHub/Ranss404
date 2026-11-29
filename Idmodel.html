@@ -1,8 +1,0 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Id Model</title><link rel="stylesheet" href="style.css"></head><body><div class="w"><div id="h"></div><div class="grid" id="g"></div></div>
-<script src="app.js"></script><script src="data.js"></script><script>
-$('#h').innerHTML=head('🧱 Id Model','Ketuk Salin Id lalu tempel di Toolbox Roblox Studio.');
-MODELS.forEach(m=>{const c=document.createElement('div');c.className='card';c.dataset.s=(m.name+m.id+(m.desc||'')).toLowerCase();
-c.innerHTML=`<img class=thumb loading=lazy src="https://www.roblox.com/asset-thumbnail/image?assetId=${m.id}&width=420&height=420&format=png" alt=""><h3>${esc(m.name)}</h3><p>${esc(m.desc||'')}</p><small>ID: ${m.id}</small><div class=row></div>`;
-const r=c.querySelector('.row');const b=document.createElement('button');b.textContent='📋 Salin Id';b.onclick=()=>copy(m.id);r.append(b);rbtn(c,'m'+m.id,r);$('#g').append(c)});
-$('#sr').oninput=filter;
-</script></body></html>
